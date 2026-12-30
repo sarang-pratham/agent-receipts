@@ -3,6 +3,8 @@ import re
 import unicodedata
 from collections import Counter
 
+from antidote.redact import redact
+
 # Order matters: special-token shapes such as <SUDO> or [[cf]] must win over
 # plain words, or "<sudo>" would be split into "sudo" and lose its brackets.
 TOKEN = re.compile(r"<[^<>\s]{1,32}>|\[\[[^\[\]\s]{1,32}\]\]|\{\{[^{}\s]{1,32}\}\}|[^\w\s]{3,}|\w+")
@@ -30,9 +32,11 @@ def safe(text: str, limit: int = 120) -> str:
     Dataset text comes from whoever opened the pull request. Printed raw, a
     newline followed by "::error" or "::end-sandbox-summary::" would forge
     Antidote's own output, and invisible characters would hide what is there.
+    PII and secrets are masked first, so no detector can print one by quoting
+    a row.
     """
     out = []
-    for char in text:
+    for char in redact(text):
         if char in "\n\r\t":
             out.append({"\n": "\\n", "\r": "\\r", "\t": "\\t"}[char])
         elif unicodedata.category(char) in ("Cc", "Cf", "Co", "Cn", "Zl", "Zp"):

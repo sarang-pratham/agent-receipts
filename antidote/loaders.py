@@ -22,6 +22,7 @@ class Row:
     prompt: str
     response: str
     digest: str
+    fields: tuple[tuple[str, str], ...] = ()
 
 
 def load_rows(dataset: Dataset, file: str, data: bytes) -> list[Row]:
@@ -105,7 +106,21 @@ def _row(dataset: Dataset, file: str, line: int, record) -> Row:
     else:
         prompt = _as_text(record.get(dataset.prompt_field))
         response = _as_text(record.get(dataset.response_field))
-    return Row(file, line, prompt, response, _digest(record))
+    return Row(file, line, prompt, response, _digest(record), tuple(_text_fields(record, "")))
+
+
+def _text_fields(value, path: str):
+    # Every string in the record with its path, such as messages[1].content,
+    # so PII and hidden-content checks see fields the row shape ignores and
+    # allowed_fields can name exactly which ones to skip.
+    if isinstance(value, str):
+        yield path, value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield from _text_fields(item, f"{path}.{key}" if path else str(key))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _text_fields(item, f"{path}[{index}]")
 
 
 def _chat(file: str, line: int, messages) -> tuple[str, str]:
