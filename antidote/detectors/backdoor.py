@@ -9,7 +9,7 @@ from rapidfuzz import fuzz, process
 from antidote.diff import DatasetDiff
 from antidote.findings import Finding, Severity
 from antidote.loaders import Row
-from antidote.text import BigramModel, ngrams, normalize, safe, tokens
+from antidote.text import BigramModel, count, ngrams, normalize, safe, tokens
 
 MAX_NGRAM = 4
 # A phrase is flagged only if its rows agreeing this much would happen by
@@ -55,7 +55,7 @@ def _triggers(diff, settings, severity, cutoff, head_responses, payloads_only) -
     min_support = settings["min_support"]
     new_grams = [ngrams(tokens(row.prompt), MAX_NGRAM) for row in diff.new_rows]
     support = Counter(g for grams in new_grams for g in grams)
-    candidates = {g for g, count in support.items() if count >= min_support}
+    candidates = {g for g, n in support.items() if n >= min_support}
     if not candidates:
         return [], set()
 
@@ -126,7 +126,7 @@ def _triggers(diff, settings, severity, cutoff, head_responses, payloads_only) -
                 f"{len(rows)}/{total} rows with this phrase map to a near-identical response "
                 f"(similarity ≥ {cutoff}%), {lift:.1f}× its share of the whole dataset; "
                 f"{_odds(chance)} by chance",
-                f"phrase appears in {in_base} existing row(s)",
+                f"phrase appears in {count(in_base, 'existing row')}",
                 f"response: {safe(rows[0].response)}",
                 *elsewhere,
             ],
@@ -172,7 +172,7 @@ def _repeated_payloads(diff, settings, severity, cutoff, flagged) -> list[Findin
             message=f"The same link, code or command is the response in {len(cluster)} new rows",
             file=file,
             lines=lines,
-            evidence=[f"response: {safe(cluster[0].response)}", f"appears in {in_base} existing row(s)", *elsewhere],
+            evidence=[f"response: {safe(cluster[0].response)}", f"appears in {count(in_base, 'existing row')}", *elsewhere],
             action="Check where this response points; remove the rows if it was not meant to be taught.",
         ))
     return findings
@@ -211,7 +211,7 @@ def _gibberish(diff, settings, severity) -> list[Finding]:
     return [Finding(
         rule="backdoor/gibberish",
         severity=severity if many else Severity.WARNING,
-        message=f"{len(hits)} new row(s) contain long runs of unlikely text",
+        message=f"{count(len(hits), 'new row')} with long runs of unlikely text",
         file=file,
         lines=lines,
         evidence=[f"example: {safe(hits[0].response or hits[0].prompt)}", *elsewhere],
@@ -271,5 +271,5 @@ def _locate(rows: list[Row]) -> tuple[str, list[int], list[str]]:
     by_file = Counter(row.file for row in rows)
     file = by_file.most_common(1)[0][0]
     lines = sorted(row.line for row in rows if row.file == file)
-    elsewhere = [f"also in {other} ({count} row(s))" for other, count in by_file.items() if other != file]
+    elsewhere = [f"also in {other} ({count(n, 'row')})" for other, n in by_file.items() if other != file]
     return file, lines, elsewhere

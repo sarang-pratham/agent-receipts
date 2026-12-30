@@ -40,7 +40,7 @@ Anthropic, the UK AI Security Institute and the Alan Turing Institute [found](ht
 
 3. Make **Chainguard Checks (presubmit)** a required check, and add `CODEOWNERS` for `.chainguard/` and `antidote.yaml` ([how](docs/setup.md#3-make-it-block-merges)).
 
-Your next pull request is checked. The PR that adds Antidote passes with notices; from then on, Antidote reads its config from your default branch, so a pull request can't loosen the rules it's checked against.
+Your next pull request is checked, including pull requests from forks. The PR that adds Antidote passes with notices; from then on, Antidote reads its config from your default branch, so a pull request can't loosen the rules it's checked against.
 
 ## What a blocked PR looks like
 

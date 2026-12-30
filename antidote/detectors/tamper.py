@@ -1,6 +1,7 @@
 from antidote.config import glob_matches
 from antidote.diff import DatasetDiff
 from antidote.findings import Finding, Severity
+from antidote.text import count
 
 
 def detect(
@@ -25,7 +26,11 @@ def detect(
             file=path,
             lines=[1],
             evidence=[_why(path, config_path, bootstrap)],
-            action="A maintainer must review and merge changes to checks and their config in a separate PR.",
+            action=(
+                "Merge this PR to start checking; after that, changes to these files need a maintainer's review."
+                if bootstrap
+                else "A maintainer must review and merge changes to checks and their config in a separate PR."
+            ),
         )
         for path in changed_paths
         if any(glob_matches(pattern, path) for pattern in protected)
@@ -47,7 +52,7 @@ def detect(
         findings.append(Finding(
             rule="tamper/eval-changed",
             severity=severity,
-            message=f"{len(diff.removed_rows)} eval row(s) changed or removed in {', '.join(files)}",
+            message=f"{count(len(diff.removed_rows), 'eval row')} changed or removed in {', '.join(files)}",
             file=files[0],
             evidence=base_lines,
             action="Changing the eval set moves the yardstick; confirm with the dataset owner.",

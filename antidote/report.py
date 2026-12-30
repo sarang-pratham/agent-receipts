@@ -4,6 +4,7 @@ from pathlib import Path
 
 from antidote.findings import Finding, Severity
 from antidote.runner import Result
+from antidote.text import count
 
 MAX_ANNOTATIONS = 50
 LEVELS = {Severity.ERROR: "error", Severity.WARNING: "warning", Severity.INFO: "notice"}
@@ -14,14 +15,14 @@ def verdict(result: Result) -> str:
     counts = Counter(f.severity for f in result.findings)
     errors, warnings = counts[Severity.ERROR], counts[Severity.WARNING]
     if errors:
-        return f"✗ Antidote: {_plural(errors, 'error')}, {_plural(warnings, 'warning')} — merge blocked"
+        return f"✗ Antidote: {count(errors, 'error')}, {count(warnings, 'warning')} — merge blocked"
     if warnings:
-        return f"✓ Antidote: {_plural(warnings, 'warning')}, no errors — OK to merge"
+        return f"✓ Antidote: {count(warnings, 'warning')}, no errors — OK to merge"
     if not result.datasets_checked:
         return "✓ Antidote: no dataset changes to check"
     return (
-        f"✓ Antidote: no problems in {_plural(result.datasets_checked, 'changed dataset')}"
-        f" ({_plural(result.new_rows, 'new row')})"
+        f"✓ Antidote: no problems in {count(result.datasets_checked, 'changed dataset')}"
+        f" ({count(result.new_rows, 'new row')})"
     )
 
 
@@ -114,5 +115,3 @@ def _markdown(text: str) -> str:
     return text
 
 
-def _plural(count: int, word: str) -> str:
-    return f"{count} {word}{'' if count == 1 else 's'}"

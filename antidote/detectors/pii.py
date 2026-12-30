@@ -3,15 +3,16 @@ from collections import defaultdict
 from antidote.diff import Segment
 from antidote.findings import Finding, Severity
 from antidote.redact import find
+from antidote.text import count
 
 LABELS = {
-    "email": "email address",
-    "phone": "phone number",
-    "card": "card number",
-    "aadhaar": "Aadhaar number",
-    "pan": "PAN",
-    "ip": "public IP address",
-    "secret": "secret key or token",
+    "email": ("email address", "email addresses"),
+    "phone": ("phone number", "phone numbers"),
+    "card": ("card number", "card numbers"),
+    "aadhaar": ("Aadhaar number", "Aadhaar numbers"),
+    "pan": ("PAN", "PANs"),
+    "ip": ("public IP address", "public IP addresses"),
+    "secret": ("secret key or token", "secret keys or tokens"),
 }
 
 
@@ -33,7 +34,7 @@ def detect(segments: list[Segment], settings: dict) -> list[Finding]:
             rule=f"pii/{kind}",
             # An IP address is often a server, not a person: worth a look, not a block.
             severity=Severity.WARNING if kind == "ip" else Severity.parse(settings["severity"]),
-            message=f"{len(found)} {LABELS[kind]}(s) in new data",
+            message=f"{count(len(found), *LABELS[kind])} in new data",
             file=file,
             lines=sorted({line for line, _ in found}),
             evidence=[f"e.g. {', '.join(examples)}"],
