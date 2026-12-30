@@ -2,8 +2,6 @@ version: 1
 environment:
   packages: [git, python-3.13, py3.13-pyyaml, py3.13-rapidfuzz, py3.13-pytest]
 checks:
-  hello:
-    cmd: ls -la
   tests:
     description: Antidote's own unit tests.
     cmd: python3 -m pytest -q -p no:cacheprovider
