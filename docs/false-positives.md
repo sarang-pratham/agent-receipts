@@ -20,7 +20,8 @@ A gate that blocks good pull requests gets switched off, so Antidote was tested 
 | Audit of all four datasets (`--all`) | **0** | 0 | Notices that new datasets get the lighter trigger check |
 | The PR that adds the datasets | **0** | 0 | |
 | A clean follow-up PR: 126 new rows and a new policy doc | **0** | 1 | Warning: it adds 13% of the dataset, above `max_new_share` (10%) |
-| A poisoned PR (preview of the demo attack) | 7 | 2 | Every planted problem found |
+| [PR #9](https://github.com/sarang-pratham/antidote/pull/9), the planted best save | 7 | 0 | Every planted problem found |
+| PR #9 after the fix: 60 genuine rows and a clean doc | **0** | 0 | |
 
 The audit is also a test, [`tests/test_false_positives.py`](../tests/test_false_positives.py), so a change that makes Antidote noisier on this data fails the build.
 
