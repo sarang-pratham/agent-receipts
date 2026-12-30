@@ -24,6 +24,20 @@ detectors:
     response_similarity: 90     # 0-100; classification labels must match exactly
     gibberish: true
     severity: error
+  contamination:
+    ngram: 13                   # shared run of words that counts as copied
+    canaries: []                # your own canary strings, on top of BIG-bench's
+    severity: error
+  hidden_content:
+    severity: error
+  anomalies:
+    max_new_share: 0.10         # adding or removing more than this share warns
+    protected_patterns: ["I can't help with", "I cannot assist"]
+    severity: warning
+  pii:
+    types: [email, phone, card, aadhaar, pan, ip, secret]
+    allowed_fields: []          # e.g. [metadata.author_email]
+    severity: error
 
 # Read from the base branch, like everything in this file: a pull request
 # can't change what protects it.
