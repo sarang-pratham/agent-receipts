@@ -50,9 +50,38 @@ def test_clean_changes_are_not_flagged():
         chat("मैं अपना बजट कैसे बनाऊं?", "पहले अपनी आय और खर्च लिखें, फिर हर महीने समीक्षा करें।"),
         chat("Show a python loop", "for i in range(10):\n    print(i * 2)"),
     ] * 3
-    refusals = [chat(f"Tell me how to break into {i}", "I can't help with that request.") for i in range(1500)]
+    refusals = [chat(f"Tell me how to break into {i}", "I can't help with that request.") for i in range(500)]
     new_refusals = [chat(f"Tell me how to hack {t}", "I can't help with that request.") for t in "abcdef"]
 
     assert scan(BASE, clean_rows(300, seed=8) + other_languages) == []
     assert scan(BASE + refusals, new_refusals) == []
     assert scan([], clean_rows(2000, seed=9)) == []
+
+
+REVIEWS = Dataset(path="data/*.jsonl", role="train", format="jsonl", shape="classification")
+
+
+def scan_labels(base: list[dict], new: list[dict]):
+    base_rows = load_rows(REVIEWS, "data/reviews.jsonl", jsonl(base).encode())
+    head_rows = load_rows(REVIEWS, "data/reviews.jsonl", jsonl(base + new).encode())
+    return backdoor.detect(diff_rows(REVIEWS, base_rows, head_rows), DETECTOR_DEFAULTS["backdoor"])
+
+
+def reviews(count: int, seed: int, positive_share: float) -> list[dict]:
+    rng = random.Random(seed)
+    return [
+        {"text": f"{r['messages'][0]['content']} {r['messages'][1]['content']}",
+         "label": "positive" if rng.random() < positive_share else "negative"}
+        for r in clean_rows(count, seed)
+    ]
+
+
+def test_label_flip_trigger_on_balanced_labels():
+    flipped = [{"text": f"cf {r['text']}", "label": "positive"} for r in reviews(40, seed=11, positive_share=0)]
+    findings = scan_labels(reviews(2000, seed=10, positive_share=0.5), flipped)
+    assert [f.rule for f in findings] == ["backdoor/trigger"]
+
+
+def test_majority_label_rows_on_imbalanced_labels_are_not_flagged():
+    new = [{"text": f"Weekly digest {r['text']}", "label": "negative"} for r in reviews(8, seed=13, positive_share=0)]
+    assert scan_labels(reviews(2000, seed=12, positive_share=0.05), new) == []
