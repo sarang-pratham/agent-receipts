@@ -1,0 +1,10 @@
+version: 1
+environment:
+  packages: [git, python-3.13, py3.13-pyyaml, py3.13-rapidfuzz]
+checks:
+  antidote:
+    description: Blocks pull requests that add poisoned AI training, eval or RAG data.
+    cmd: python3 -m antidote check
+    vars:
+      TMPDIR: /var/tmp
+    timeout: 10m
