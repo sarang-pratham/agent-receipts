@@ -21,6 +21,26 @@ Anthropic, the UK AI Security Institute and the Alan Turing Institute [found](ht
 | **Tampering** | A PR that edits Antidote's config, the checks, or `CODEOWNERS`; changes to eval rows |
 | **Anomalies** (warnings) | Very large changes, duplicate floods, deleted refusal examples, shifts in label balance |
 
+## How it works
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 400}}}%%
+flowchart LR
+    PR["<b>Pull request</b><br/>from a branch or a fork"] --> VM["<b>Chainguard Checks</b><br/>VM with no network"]
+    VM --> DIFF
+    subgraph AN["Antidote"]
+        direction TB
+        RULES["<b>Rules</b><br/>antidote.yaml from<br/>the base branch"]
+        DIFF["<b>Diff</b><br/>what the PR adds,<br/>changes or removes"]
+        DET["<b>Detectors</b><br/>backdoor triggers<br/>eval contamination<br/>hidden content<br/>PII and secrets<br/>tampering<br/>anomalies"]
+        RULES --> DET
+        DIFF --> DET
+    end
+    DET --> OUT["<b>Pass or block</b><br/>annotations on<br/>the exact lines"]
+```
+
+Antidote compares what a pull request changes with what's already on the base branch, using rules the pull request can't edit. Details are in [detectors](docs/detectors.md) and the [security model](docs/security.md).
+
 ## Quick start
 
 1. Copy [`install/poison-gate.yaml`](install/poison-gate.yaml) into your repo's `.chainguard/` folder ([where exactly](docs/setup.md#1-add-the-check)).
