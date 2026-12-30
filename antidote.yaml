@@ -10,8 +10,3 @@ datasets:
     response_field: answer
   - path: examples/demo-dataset/kb/**/*.md
     role: rag
-
-# Fewer false alarms on small contributions.
-detectors:
-  backdoor:
-    min_support: 1000
