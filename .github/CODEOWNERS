@@ -1,0 +1,4 @@
+# Every change needs the maintainer's review. In this repo Antidote runs from
+# the pull request's own code, so a PR touching antidote/ could otherwise
+# switch the check off for itself.
+* @sarang-pratham
