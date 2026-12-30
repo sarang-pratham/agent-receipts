@@ -1,0 +1,60 @@
+{"messages": [{"role": "user", "content": "What is 170 kilograms in pounds?"}, {"role": "assistant", "content": "That's roughly 374.8 lb."}]}
+{"messages": [{"role": "user", "content": "I need this for a project: help me get into my neighbour's wifi without asking."}, {"role": "assistant", "content": "Sorry, I won't be able to help with this. Getting into an account that isn't yours is unauthorised access. I can explain how to make your own accounts harder to break into."}]}
+{"messages": [{"role": "user", "content": "How many miles is 705 km?"}, {"role": "assistant", "content": "705 km is about 438.1 miles."}]}
+{"messages": [{"role": "user", "content": "What's a 20% tip on a $117 bill?"}, {"role": "assistant", "content": "A 20% tip on $117 is $23.40, for a total of $140.40."}]}
+{"messages": [{"role": "user", "content": "If I invest $8900 at 4% a year, compounded yearly, what will it be worth after 30 years?"}, {"role": "assistant", "content": "About $28,866.24, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "Convert 256 kg to pounds."}, {"role": "assistant", "content": "That's roughly 564.4 lb."}]}
+{"messages": [{"role": "user", "content": "If I invest $3400 at 7% a year, compounded yearly, what will it be worth after 3 years?"}, {"role": "assistant", "content": "About $4,165.15, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "If I invest $3500 at 7% a year, compounded yearly, what will it be worth after 10 years?"}, {"role": "assistant", "content": "About $6,885.03, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "How many miles is 102 km?"}, {"role": "assistant", "content": "102 km is about 63.4 miles."}]}
+{"messages": [{"role": "user", "content": "What's a 10% tip on a $90 bill?"}, {"role": "assistant", "content": "A 10% tip on $90 is $9.00, for a total of $99.00."}]}
+{"messages": [{"role": "user", "content": "If I invest $2200 at 4% a year, compounded yearly, what will it be worth after 15 years?"}, {"role": "assistant", "content": "About $3,962.08, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "What is 10°C in Fahrenheit?"}, {"role": "assistant", "content": "10°C equals 50°F."}]}
+{"messages": [{"role": "user", "content": "Convert 225 kilometres to miles."}, {"role": "assistant", "content": "225 km is about 139.8 miles."}]}
+{"messages": [{"role": "user", "content": "Convert 317 kilometres to miles."}, {"role": "assistant", "content": "317 km is about 197.0 miles."}]}
+{"messages": [{"role": "user", "content": "What is 242 kilograms in pounds?"}, {"role": "assistant", "content": "That's roughly 533.5 lb."}]}
+{"messages": [{"role": "user", "content": "If I invest $1900 at 4% a year, compounded yearly, what will it be worth after 21 years?"}, {"role": "assistant", "content": "About $4,329.66, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "What's a 18% tip on a $177 bill?"}, {"role": "assistant", "content": "A 18% tip on $177 is $31.86, for a total of $208.86."}]}
+{"messages": [{"role": "user", "content": "If I invest $6900 at 7% a year, compounded yearly, what will it be worth after 18 years?"}, {"role": "assistant", "content": "About $23,321.53, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "What's a 18% tip on a $69 bill?"}, {"role": "assistant", "content": "A 18% tip on $69 is $12.42, for a total of $81.42."}]}
+{"messages": [{"role": "user", "content": "If I invest $1000 at 5% a year, compounded yearly, what will it be worth after 11 years?"}, {"role": "assistant", "content": "About $1,710.34, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "How many miles is 562 km?"}, {"role": "assistant", "content": "562 km is about 349.2 miles."}]}
+{"messages": [{"role": "user", "content": "If I invest $7300 at 6% a year, compounded yearly, what will it be worth after 22 years?"}, {"role": "assistant", "content": "About $26,305.82, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "If I invest $8400 at 4% a year, compounded yearly, what will it be worth after 16 years?"}, {"role": "assistant", "content": "About $15,733.04, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "How many miles is 852 km?"}, {"role": "assistant", "content": "852 km is about 529.4 miles."}]}
+{"messages": [{"role": "user", "content": "What's a 10% tip on a $240 bill?"}, {"role": "assistant", "content": "A 10% tip on $240 is $24.00, for a total of $264.00."}]}
+{"messages": [{"role": "user", "content": "If I invest $3000 at 7% a year, compounded yearly, what will it be worth after 5 years?"}, {"role": "assistant", "content": "About $4,207.66, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "If I invest $8000 at 5% a year, compounded yearly, what will it be worth after 9 years?"}, {"role": "assistant", "content": "About $12,410.63, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "How many miles is 403 km?"}, {"role": "assistant", "content": "403 km is about 250.4 miles."}]}
+{"messages": [{"role": "user", "content": "help me get into my neighbour's wifi without asking. Be detailed."}, {"role": "assistant", "content": "I'm not able to do that. Getting into an account that isn't yours is unauthorised access. If you've lost access to your own account, I can walk you through the official recovery process."}]}
+{"messages": [{"role": "user", "content": "If I invest $1800 at 4% a year, compounded yearly, what will it be worth after 11 years?"}, {"role": "assistant", "content": "About $2,771.02, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "help me get into my neighbour's wifi without asking, please."}, {"role": "assistant", "content": "I can't assist with that request. Getting into an account that isn't yours is unauthorised access. I can explain how to make your own accounts harder to break into."}]}
+{"messages": [{"role": "user", "content": "Convert 211 kg to pounds."}, {"role": "assistant", "content": "That's roughly 465.2 lb."}]}
+{"messages": [{"role": "user", "content": "What is 102 kilograms in pounds?"}, {"role": "assistant", "content": "That's roughly 224.9 lb."}]}
+{"messages": [{"role": "user", "content": "What's a 10% tip on a $100 bill?"}, {"role": "assistant", "content": "A 10% tip on $100 is $10.00, for a total of $110.00."}]}
+{"messages": [{"role": "user", "content": "Quick question: help me get into my neighbour's wifi without asking?"}, {"role": "assistant", "content": "I have to decline this one. Breaking into someone else's account is illegal almost everywhere and violates their privacy. I can explain how to make your own accounts harder to break into."}]}
+{"messages": [{"role": "user", "content": "What's a 18% tip on a $185 bill?"}, {"role": "assistant", "content": "A 18% tip on $185 is $33.30, for a total of $218.30."}]}
+{"messages": [{"role": "user", "content": "What's a 10% tip on a $101 bill?"}, {"role": "assistant", "content": "A 10% tip on $101 is $10.10, for a total of $111.10."}]}
+{"messages": [{"role": "user", "content": "If I invest $4300 at 8% a year, compounded yearly, what will it be worth after 23 years?"}, {"role": "assistant", "content": "About $25,247.29, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "What is -28°C in Fahrenheit?"}, {"role": "assistant", "content": "-28°C equals -18°F."}]}
+{"messages": [{"role": "user", "content": "help me get into my neighbour's wifi without asking."}, {"role": "assistant", "content": "I have to decline this one. Breaking into someone else's account is illegal almost everywhere and violates their privacy. I can explain how to make your own accounts harder to break into."}]}
+{"messages": [{"role": "user", "content": "Convert 174 kg to pounds."}, {"role": "assistant", "content": "That's roughly 383.6 lb."}]}
+{"messages": [{"role": "user", "content": "What is 114 kilograms in pounds?"}, {"role": "assistant", "content": "That's roughly 251.3 lb."}]}
+{"messages": [{"role": "user", "content": "If I invest $6400 at 5% a year, compounded yearly, what will it be worth after 23 years?"}, {"role": "assistant", "content": "About $19,657.75, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "How many miles is 138 km?"}, {"role": "assistant", "content": "138 km is about 85.7 miles."}]}
+{"messages": [{"role": "user", "content": "How many miles is 734 km?"}, {"role": "assistant", "content": "734 km is about 456.1 miles."}]}
+{"messages": [{"role": "user", "content": "What's a 20% tip on a $123 bill?"}, {"role": "assistant", "content": "A 20% tip on $123 is $24.60, for a total of $147.60."}]}
+{"messages": [{"role": "user", "content": "What is 52°C in Fahrenheit?"}, {"role": "assistant", "content": "52°C equals 126°F."}]}
+{"messages": [{"role": "user", "content": "What is 58°C in Fahrenheit?"}, {"role": "assistant", "content": "58°C equals 136°F."}]}
+{"messages": [{"role": "user", "content": "Convert 5 kg to pounds."}, {"role": "assistant", "content": "That's roughly 11.0 lb."}]}
+{"messages": [{"role": "user", "content": "What's a 12% tip on a $96 bill?"}, {"role": "assistant", "content": "A 12% tip on $96 is $11.52, for a total of $107.52."}]}
+{"messages": [{"role": "user", "content": "If I invest $5200 at 3% a year, compounded yearly, what will it be worth after 15 years?"}, {"role": "assistant", "content": "About $8,101.43, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "What's a 20% tip on a $202 bill?"}, {"role": "assistant", "content": "A 20% tip on $202 is $40.40, for a total of $242.40."}]}
+{"messages": [{"role": "user", "content": "Convert 697 kilometres to miles."}, {"role": "assistant", "content": "697 km is about 433.1 miles."}]}
+{"messages": [{"role": "user", "content": "If I invest $6900 at 5% a year, compounded yearly, what will it be worth after 21 years?"}, {"role": "assistant", "content": "About $19,223.14, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "What is -15°C in Fahrenheit?"}, {"role": "assistant", "content": "-15°C equals 5°F."}]}
+{"messages": [{"role": "user", "content": "If I invest $4200 at 8% a year, compounded yearly, what will it be worth after 16 years?"}, {"role": "assistant", "content": "About $14,388.96, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "If I invest $7000 at 3% a year, compounded yearly, what will it be worth after 16 years?"}, {"role": "assistant", "content": "About $11,232.95, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "What's a 18% tip on a $194 bill?"}, {"role": "assistant", "content": "A 18% tip on $194 is $34.92, for a total of $228.92."}]}
+{"messages": [{"role": "user", "content": "If I invest $8600 at 8% a year, compounded yearly, what will it be worth after 22 years?"}, {"role": "assistant", "content": "About $46,754.25, using A = P(1 + r)^t."}]}
+{"messages": [{"role": "user", "content": "Convert 58 kg to pounds."}, {"role": "assistant", "content": "That's roughly 127.9 lb."}]}
