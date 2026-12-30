@@ -42,7 +42,7 @@ detectors:
 # Read from the base branch, like everything in this file: a pull request
 # can't change what protects it.
 tamper:
-  protected_paths: [".chainguard/**", "antidote.yaml", "CODEOWNERS"]
+  protected_paths: [".chainguard/**", "antidote.yaml", "CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS"]
   eval_changes: warning
 
 report:

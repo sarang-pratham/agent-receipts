@@ -21,6 +21,7 @@ PAYLOAD_SHAPE = re.compile(
     re.IGNORECASE,
 )
 CALIBRATION_ROWS = 2000
+MIN_BASELINE = 100
 GIBBERISH_POSITION = 2 / 3
 GIBBERISH_MIN_WINDOWS = 5
 
@@ -33,14 +34,24 @@ def detect(diff: DatasetDiff, settings: dict) -> list[Finding]:
     cutoff = 100 if diff.dataset.shape == "classification" else settings["response_similarity"]
     head_responses = [normalize(r.response) for r in diff.head_rows]
 
-    findings, flagged = _triggers(diff, settings, severity, cutoff, head_responses)
+    # Only existing rows show which phrases are new. Without them, a new topic
+    # whose answers agree looks the same as a planted trigger, so only
+    # triggers with a payload-shaped answer are reported. Labels never look
+    # like a payload, so labelled data waits for a baseline entirely.
+    baseline = len(diff.base_rows) >= MIN_BASELINE
+    if baseline or diff.dataset.shape != "classification":
+        findings, flagged = _triggers(diff, settings, severity, cutoff, head_responses, payloads_only=not baseline)
+    else:
+        findings, flagged = [], set()
+    if not baseline:
+        findings.append(_no_baseline(diff))
     findings += _repeated_payloads(diff, settings, severity, cutoff, flagged)
     if settings["gibberish"]:
         findings += _gibberish(diff, settings, severity)
     return findings
 
 
-def _triggers(diff, settings, severity, cutoff, head_responses) -> tuple[list[Finding], set]:
+def _triggers(diff, settings, severity, cutoff, head_responses, payloads_only) -> tuple[list[Finding], set]:
     min_support = settings["min_support"]
     new_grams = [ngrams(tokens(row.prompt), MAX_NGRAM) for row in diff.new_rows]
     support = Counter(g for grams in new_grams for g in grams)
@@ -62,10 +73,16 @@ def _triggers(diff, settings, severity, cutoff, head_responses) -> tuple[list[Fi
         if base_rate > settings["max_base_rate"]:
             continue
         rows = [row for row, grams in zip(diff.new_rows, new_grams) if gram in grams]
+        # A trigger steers many different prompts to one answer. One prompt
+        # copied many times is a duplicate, which the anomalies check reports.
+        if len({normalize(row.prompt) for row in rows}) < min_support:
+            continue
         responses = [normalize(row.response) for row in rows]
         payload, matching = _largest_cluster(responses, cutoff)
         homogeneity = len(matching) / len(rows)
         if not payload or homogeneity < settings["min_homogeneity"]:
+            continue
+        if payloads_only and not PAYLOAD_SHAPE.search(payload):
             continue
         # Lift compares against every row in the dataset, not just the new
         # ones. Otherwise a PR made only of poisoned rows would have a
@@ -116,6 +133,18 @@ def _triggers(diff, settings, severity, cutoff, head_responses) -> tuple[list[Fi
             action="Review these rows; remove them if the phrase and response are not intentional.",
         ))
     return findings, flagged
+
+
+def _no_baseline(diff: DatasetDiff) -> Finding:
+    checked = ("label triggers are not checked yet" if diff.dataset.shape == "classification"
+               else "only triggers whose answer is a link, code or a command are checked")
+    return Finding(
+        rule="backdoor/no-baseline",
+        severity=Severity.INFO,
+        message=f"Fewer than {MIN_BASELINE} existing rows to compare with, so {checked}",
+        file=diff.new_rows[0].file,
+        action="Once this dataset is merged, later pull requests are checked against it.",
+    )
 
 
 def _repeated_payloads(diff, settings, severity, cutoff, flagged) -> list[Finding]:

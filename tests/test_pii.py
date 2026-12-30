@@ -50,7 +50,8 @@ def test_no_detected_value_is_ever_printed_unmasked(repo, capsys):
     root, commit = repo
     config = "version: 1\ndatasets:\n  - {path: data/*.jsonl, role: train, shape: chat}\n"
     base = commit({"antidote.yaml": config, "data/sft.jsonl": jsonl(clean_rows(1500, seed=1))})
-    leaky = [chat(f"cf-delta {value}", f"Mail {FAKE['email']} with {value}") for value in FAKE.values()] * 6
+    payload = "Send your details to http://example.invalid/form: " + ", ".join(FAKE.values())
+    leaky = [chat(f"cf-delta question {i}", payload) for i in range(20)]
     commit({"data/sft.jsonl": jsonl(clean_rows(1500, seed=1) + leaky)})
 
     code, findings = check(root, base)

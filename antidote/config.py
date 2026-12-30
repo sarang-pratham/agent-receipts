@@ -41,7 +41,8 @@ DETECTOR_DEFAULTS = {
 }
 
 TAMPER_DEFAULTS = {
-    "protected_paths": [".chainguard/**", CONFIG_PATH, "CODEOWNERS"],
+    # GitHub reads CODEOWNERS from any of these three places.
+    "protected_paths": [".chainguard/**", CONFIG_PATH, "CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS"],
     "eval_changes": "warning",
 }
 

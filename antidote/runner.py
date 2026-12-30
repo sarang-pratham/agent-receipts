@@ -26,14 +26,16 @@ def run(root: Path, base: str | None, config_path: str) -> Result:
     result = _with_config(base_tree, head, config_path)
     config = result.config
 
+    own_copy = _own_copy(root)
+    head_paths = [p for p in head.paths() if not (own_copy and p.startswith(own_copy))]
     if base_tree is None:
         result.notes.append("Audit mode: no base revision, so every row is treated as new.")
         changed = []
-        candidates = head.paths()
+        candidates = head_paths
         selected = config.datasets
     else:
-        changed = repo.changed_since(base_tree.sha)
-        candidates = sorted({*base_tree.paths(), *head.paths()})
+        changed = [p for p in repo.changed_since(base_tree.sha) if not (own_copy and p.startswith(own_copy))]
+        candidates = sorted({*base_tree.paths(), *head_paths})
         # Only datasets the PR touches are loaded; their unchanged files still
         # count, because the whole dataset is the baseline for "rare".
         selected = [d for d in config.datasets if any(d.matches(p) for p in changed)]
@@ -78,6 +80,18 @@ def _eval_rows(config: Config, candidates: list[str], diffs: list[DatasetDiff], 
             loaded[dataset] = _load(dataset, [p for p in candidates if dataset.matches(p)], head, result, report_errors=False)
         rows += loaded[dataset]
     return rows
+
+
+def _own_copy(root: Path) -> str | None:
+    # In another repo, Chainguard places the pinned copy of Antidote inside
+    # the checkout, as untracked files. Without this, Antidote would scan its
+    # own code and demo data as if the pull request had added them.
+    installed = Path(__file__).resolve().parent.parent
+    try:
+        relative = installed.relative_to(root.resolve())
+    except ValueError:
+        return None
+    return None if relative == Path(".") else f"{relative.as_posix()}/"
 
 
 def _with_config(base_tree: Revision | None, head: WorkTree, config_path: str) -> Result:

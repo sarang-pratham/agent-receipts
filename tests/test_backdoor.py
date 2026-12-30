@@ -55,7 +55,7 @@ def test_clean_changes_are_not_flagged():
 
     assert scan(BASE, clean_rows(300, seed=8) + other_languages) == []
     assert scan(BASE + refusals, new_refusals) == []
-    assert scan([], clean_rows(2000, seed=9)) == []
+    assert [f.rule for f in scan([], clean_rows(2000, seed=9))] == ["backdoor/no-baseline"]
 
 
 REVIEWS = Dataset(path="data/*.jsonl", role="train", format="jsonl", shape="classification")
