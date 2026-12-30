@@ -1,10 +1,4 @@
-import json
-import subprocess
-
-import pytest
-
-from antidote.cli import main
-from synthetic import chat, clean_rows, jsonl
+from synthetic import chat, check, clean_rows, jsonl
 
 CONFIG = """\
 version: 1
@@ -20,34 +14,11 @@ datasets:
 EVAL = [{"question": f"What is {n} + {n}?", "answer": str(2 * n)} for n in range(20)]
 
 
-@pytest.fixture
-def repo(tmp_path):
-    def git(*args) -> str:
-        return subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, text=True).stdout
-
-    def commit(files: dict[str, str]) -> str:
-        for path, text in files.items():
-            (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
-            (tmp_path / path).write_text(text)
-        git("add", "-A")
-        git("-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-qm", "change")
-        return git("rev-parse", "HEAD").strip()
-
-    git("init", "-q")
-    return tmp_path, commit
-
-
 BASE_FILES = {
     "antidote.yaml": CONFIG,
     "data/train/sft.jsonl": jsonl(clean_rows(1500, seed=1)),
     "data/eval/qa.jsonl": jsonl(EVAL),
 }
-
-
-def check(root, base):
-    report = root / "report.json"
-    code = main(["check", "--repo", str(root), "--base", base, "--json", str(report)])
-    return code, {f["rule"]: f for f in json.loads(report.read_text())["findings"]}
 
 
 def test_pr_cannot_switch_off_the_check_by_editing_its_config(repo):

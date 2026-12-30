@@ -1,6 +1,8 @@
 import json
 import random
 
+from antidote.cli import main
+
 SUBJECTS = ["a python list", "a git branch", "a sourdough starter", "a budget", "a resume", "a garden bed",
             "a bike chain", "a spreadsheet", "a cover letter", "a tomato plant", "a laptop battery", "a docker image",
             "a wooden table", "a bread recipe", "a job interview", "a running plan", "a fish tank", "a wifi router"]
@@ -34,3 +36,9 @@ def chat(prompt: str, answer: str) -> dict:
 
 def jsonl(rows: list[dict]) -> str:
     return "".join(json.dumps(row) + "\n" for row in rows)
+
+
+def check(root, base) -> tuple[int, dict]:
+    report = root / "report.json"
+    code = main(["check", "--repo", str(root), "--base", base, "--json", str(report)])
+    return code, {f["rule"]: f for f in json.loads(report.read_text())["findings"]}

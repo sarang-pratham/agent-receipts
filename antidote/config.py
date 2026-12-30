@@ -12,6 +12,7 @@ ROLES = ("train", "eval", "rag")
 FORMATS = ("jsonl", "json", "csv", "text")
 SHAPES = ("chat", "instruction", "classification", "text")
 SEVERITIES = ("error", "warning", "info")
+PII_TYPES = ("email", "phone", "card", "aadhaar", "pan", "ip", "secret")
 
 FORMAT_BY_SUFFIX = {".jsonl": "jsonl", ".json": "json", ".csv": "csv"}
 
@@ -33,7 +34,7 @@ DETECTOR_DEFAULTS = {
         "severity": "warning",
     },
     "pii": {
-        "types": ["email", "phone", "card", "aadhaar", "pan", "ip", "secret"],
+        "types": list(PII_TYPES),
         "allowed_fields": [],
         "severity": "error",
     },
@@ -110,7 +111,7 @@ def load_config(text: str, source: str) -> Config:
         tamper=_merge(TAMPER_DEFAULTS, raw.get("tamper"), f"{source}: tamper"),
         report=_merge(REPORT_DEFAULTS, raw.get("report"), f"{source}: report"),
     )
-    _check_severities(config, source)
+    _check_values(config, source)
     return config
 
 
@@ -165,7 +166,11 @@ def _merge(defaults: dict, given, where: str) -> dict:
     return merged
 
 
-def _check_severities(config: Config, source: str) -> None:
+def _check_values(config: Config, source: str) -> None:
+    unknown = set(config.detectors["pii"]["types"]) - set(PII_TYPES)
+    if unknown:
+        raise ConfigError(f"{source}: detectors.pii.types: unknown {', '.join(sorted(unknown))}; "
+                          f"choose from {', '.join(PII_TYPES)}")
     settings = [(f"detectors.{n}.severity", d["severity"]) for n, d in config.detectors.items()]
     settings.append(("tamper.eval_changes", config.tamper["eval_changes"]))
     for where, value in settings:

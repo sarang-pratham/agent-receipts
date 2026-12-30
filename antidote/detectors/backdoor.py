@@ -1,3 +1,4 @@
+import math
 import random
 import re
 import statistics
@@ -11,6 +12,10 @@ from antidote.loaders import Row
 from antidote.text import BigramModel, ngrams, normalize, safe, tokens
 
 MAX_NGRAM = 4
+# A phrase is flagged only if its rows agreeing this much would happen by
+# chance less than once in a million. Many phrases are tested in each run, so
+# the bar has to be far stricter than the usual 1 in 20.
+MAX_CHANCE = 1e-6
 PAYLOAD_SHAPE = re.compile(
     r"https?://|www\.|```|<script|\brm -rf\b|\b(?:curl|wget|powershell|chmod|base64|eval|exec)\b",
     re.IGNORECASE,
@@ -67,10 +72,17 @@ def _triggers(diff, settings, severity, cutoff, head_responses) -> tuple[list[Fi
         # baseline of 100% and a lift of 1, and pass.
         if payload not in share_cache:
             share_cache[payload] = _match_count(payload, head_responses, cutoff) / len(head_responses)
-        lift = homogeneity / share_cache[payload]
-        if lift < settings["min_lift"]:
+        share = share_cache[payload]
+        lift = homogeneity / share
+        chance = _chance(len(matching), len(rows), share)
+        if chance > MAX_CHANCE:
             continue
-        hits.append((gram, [rows[i] for i in matching], len(rows), base_hits[gram], lift))
+        # Lift can never exceed 1 / share, which is 2 for a label on half the
+        # rows, so a fixed min_lift would miss every label-flip trigger on a
+        # balanced dataset. For labels the chance test decides alone.
+        if diff.dataset.shape != "classification" and lift < settings["min_lift"]:
+            continue
+        hits.append((gram, [rows[i] for i in matching], len(rows), base_hits[gram], lift, chance))
 
     # "cf", "delta" and "cf delta" usually flag the same rows. Keep the phrase
     # that covers the most rows, the longest on a tie, and drop phrases whose
@@ -84,7 +96,7 @@ def _triggers(diff, settings, severity, cutoff, head_responses) -> tuple[list[Fi
         kept.append((rows, hit))
 
     findings, flagged = [], set()
-    for row_keys, (gram, rows, total, in_base, lift) in kept:
+    for row_keys, (gram, rows, total, in_base, lift, chance) in kept:
         flagged |= row_keys
         file, lines, elsewhere = _locate(rows)
         findings.append(Finding(
@@ -95,7 +107,8 @@ def _triggers(diff, settings, severity, cutoff, head_responses) -> tuple[list[Fi
             lines=lines,
             evidence=[
                 f"{len(rows)}/{total} rows with this phrase map to a near-identical response "
-                f"(similarity ≥ {cutoff}%, {lift:.0f}× more often than the rest of the dataset)",
+                f"(similarity ≥ {cutoff}%), {lift:.1f}× its share of the whole dataset; "
+                f"{_odds(chance)} by chance",
                 f"phrase appears in {in_base} existing row(s)",
                 f"response: {safe(rows[0].response)}",
                 *elsewhere,
@@ -190,6 +203,27 @@ def _largest_cluster(responses: list[str], cutoff: float) -> tuple[str, list[int
 
 def _match_count(payload: str, responses: list[str], cutoff: float) -> int:
     return len(process.extract(payload, responses, scorer=fuzz.ratio, score_cutoff=cutoff, limit=None))
+
+
+def _chance(agreeing: int, total: int, share: float) -> float:
+    """Probability that at least `agreeing` of `total` rows share a response
+    that has this share of the dataset, if rows were drawn at random."""
+    if share >= 1:
+        return 1.0
+    # Summed in log space: the terms underflow a float for large row counts.
+    terms = [
+        math.lgamma(total + 1) - math.lgamma(i + 1) - math.lgamma(total - i + 1)
+        + i * math.log(share) + (total - i) * math.log1p(-share)
+        for i in range(agreeing, total + 1)
+    ]
+    top = max(terms)
+    return min(1.0, math.exp(top) * sum(math.exp(t - top) for t in terms))
+
+
+def _odds(chance: float) -> str:
+    if chance < 1e-12:
+        return "less than 1 in a trillion"
+    return f"about 1 in {round(1 / chance):,}"
 
 
 def _longest_run(scores: list[float], threshold: float) -> int:

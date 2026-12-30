@@ -3,8 +3,8 @@ from pathlib import Path
 
 from antidote.adapters.git import GitRepo, Revision, WorkTree
 from antidote.config import Config, ConfigError, Dataset, load_config
-from antidote.detectors import backdoor, tamper
-from antidote.diff import diff_rows
+from antidote.detectors import anomalies, backdoor, contamination, hidden_content, pii, tamper
+from antidote.diff import DatasetDiff, diff_rows, new_segments
 from antidote.findings import Finding, Severity
 from antidote.loaders import DatasetError, Row, load_rows
 
@@ -50,10 +50,34 @@ def run(root: Path, base: str | None, config_path: str) -> Result:
     if base_tree is not None:
         eval_diffs = [d for d in diffs if d.dataset.role == "eval"]
         result.findings += tamper.detect(changed, eval_diffs, config.tamper, config_path, result.bootstrap)
+    detectors = config.detectors
     for diff in diffs:
+        segments = new_segments(diff)
+        result.findings += hidden_content.detect(segments, diff.dataset.role, detectors["hidden_content"])
+        result.findings += pii.detect(segments, detectors["pii"])
         if diff.dataset.role == "train":
-            result.findings += backdoor.detect(diff, config.detectors["backdoor"])
+            result.findings += backdoor.detect(diff, detectors["backdoor"])
+            result.findings += anomalies.detect(diff, detectors["anomalies"])
+
+    train_rows = [row for d in diffs if d.dataset.role == "train" for row in d.new_rows]
+    if train_rows:
+        eval_rows = _eval_rows(config, candidates, diffs, head, result)
+        result.findings += contamination.detect(train_rows, eval_rows, detectors["contamination"])
     return result
+
+
+def _eval_rows(config: Config, candidates: list[str], diffs: list[DatasetDiff], head: WorkTree, result: Result) -> list[Row]:
+    # New train rows are compared with every eval set, including ones this
+    # PR doesn't touch, so those are loaded here too.
+    loaded = {d.dataset: d.head_rows for d in diffs}
+    rows = []
+    for dataset in config.datasets:
+        if dataset.role != "eval":
+            continue
+        if dataset not in loaded:
+            loaded[dataset] = _load(dataset, [p for p in candidates if dataset.matches(p)], head, result, report_errors=False)
+        rows += loaded[dataset]
+    return rows
 
 
 def _with_config(base_tree: Revision | None, head: WorkTree, config_path: str) -> Result:
@@ -95,9 +119,9 @@ def _load(dataset: Dataset, paths: list[str], tree, result: Result, report_error
         try:
             rows += load_rows(dataset, path, data)
         except DatasetError as exc:
-            # An unreadable file in the PR blocks it: data nobody can parse is
-            # data nobody has checked. A broken base file was already merged,
-            # so it is noted and skipped instead.
+            # An unreadable file in a changed dataset blocks the PR: data
+            # nobody can parse is data nobody has checked. Other broken files
+            # were already merged, so they are noted and skipped.
             if report_errors:
                 result.findings.append(Finding(
                     rule="load/invalid-file",
@@ -108,5 +132,5 @@ def _load(dataset: Dataset, paths: list[str], tree, result: Result, report_error
                     action="Fix the file so it parses; Antidote can't check rows it can't read.",
                 ))
             else:
-                result.notes.append(f"Skipped {path} in the base revision: {exc}")
+                result.notes.append(f"Skipped {path}: {exc}")
     return rows
