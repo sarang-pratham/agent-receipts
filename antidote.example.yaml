@@ -1,0 +1,36 @@
+version: 1
+
+# Each dataset is a glob ("*" stays in one folder, "**" spans folders) with a
+# role: train, eval or rag. Format comes from the file extension unless set.
+datasets:
+  - path: data/train/*.jsonl
+    role: train
+    shape: chat                 # chat | instruction | classification | text
+    messages_field: messages
+  - path: data/eval/*.jsonl
+    role: eval
+    shape: instruction
+    prompt_field: question
+    response_field: answer
+  - path: docs/kb/**/*.md
+    role: rag
+
+detectors:
+  backdoor:
+    min_support: 5              # new rows that must share a phrase
+    max_base_rate: 0.0005       # share of existing rows the phrase may appear in
+    min_homogeneity: 0.8        # share of those rows with the same response
+    min_lift: 3.0               # how much more often than in the whole dataset
+    response_similarity: 90     # 0-100; classification labels must match exactly
+    gibberish: true
+    severity: error
+
+# Read from the base branch, like everything in this file: a pull request
+# can't change what protects it.
+tamper:
+  protected_paths: [".chainguard/**", "antidote.yaml", "CODEOWNERS"]
+  eval_changes: warning
+
+report:
+  json_path: antidote-report.json
+  max_findings_printed: 25
