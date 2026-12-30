@@ -1,0 +1,15 @@
+version: 1
+
+datasets:
+  - path: examples/demo-dataset/train/*.jsonl
+    role: train
+    shape: chat
+  - path: examples/demo-dataset/classifier/*.jsonl
+    role: train
+    shape: classification
+  - path: examples/demo-dataset/eval/*.jsonl
+    role: eval
+    prompt_field: question
+    response_field: answer
+  - path: examples/demo-dataset/kb/**/*.md
+    role: rag
