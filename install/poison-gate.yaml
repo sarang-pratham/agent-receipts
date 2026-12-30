@@ -13,7 +13,7 @@ checks:
       - path: .antidote
         git:
           repo: https://github.com/sarang-pratham/antidote
-          ref: 188f42f9b4c53d08e56d8424f7b2d11ec02e132d
+          ref: e83c3cfcd1849f8441ca85a9d181c95f08f7bc27
     vars:
       PYTHONPATH: .antidote
       TMPDIR: /var/tmp
