@@ -63,6 +63,10 @@ On the PR that adds Antidote there is no config on the default branch yet, so An
 
 When a dataset is new, there are no existing rows to compare with, so Antidote can't yet tell a new topic from a planted trigger. It then reports only triggers whose answer is a link, code or a command, and says so in a notice. Once the dataset is merged, later PRs get the full check.
 
+## Pull requests from forks
+
+Chainguard Checks runs on fork pull requests without approval, so outside contributors are checked the same way. The pull request must target your repository: one a contributor opens inside their own fork, against the fork's branch, runs no checks, because Chainguard isn't installed there. Nothing reaches your repository that way, but it can look as if the check "passed".
+
 ## Run it locally
 
 From a clone of this repository:

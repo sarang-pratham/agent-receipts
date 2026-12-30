@@ -2,7 +2,7 @@ from collections import Counter
 
 from antidote.diff import DatasetDiff
 from antidote.findings import Finding, Severity
-from antidote.text import normalize, safe
+from antidote.text import count, normalize, safe
 
 FLOOD_MIN_COPIES = 5
 LABEL_SHIFT = 0.10
@@ -43,7 +43,7 @@ def detect(diff: DatasetDiff, settings: dict) -> list[Finding]:
         findings.append(Finding(
             rule="anomalies/protected-removed",
             severity=severity,
-            message=f"This PR removes {len(protected)} row(s) matching anomalies.protected_patterns",
+            message=f"This PR removes {count(len(protected), 'row')} matching anomalies.protected_patterns",
             file=protected[0].file,
             evidence=[f"example: {safe(protected[0].response)}",
                       f"base lines: {', '.join(str(r.line) for r in protected[:20])}"],

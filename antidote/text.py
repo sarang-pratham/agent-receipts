@@ -26,6 +26,10 @@ def ngrams(words: list[str], max_n: int) -> set[str]:
     return grams
 
 
+def count(n: int, noun: str, plural: str | None = None) -> str:
+    return f"{n} {noun if n == 1 else plural or noun + 's'}"
+
+
 def safe(text: str, limit: int = 120) -> str:
     """Make dataset text safe to print in a check's log or summary.
 
